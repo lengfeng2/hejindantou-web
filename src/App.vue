@@ -3,7 +3,7 @@
     <MainMenu v-if="gameState === 'menu'" />
     <GameScreen v-else-if="gameState === 'playing'" />
     <ShopScreen v-else-if="gameState === 'shop'" />
-    <GameOverScreen v-else-if="gameState === 'gameover'" />
+    <GameOverScreen v-else-if="gameState === 'gameover' || gameState === 'victory'" />
   </div>
 </template>
 
