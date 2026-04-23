@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useGameStore } from '@/stores/gameStore'
-import { useKeyboard, defaultControls, keys } from '@/utils/keyboard'
+import { useKeyboard, defaultControls, isKeyDown, isKeyPressed, initKeyboardListeners } from '@/utils/keyboard'
 import {
   updatePlayer,
   updateEnemy,
@@ -180,22 +180,35 @@ function updateGame() {
   const currentTime = Date.now()
   const levelWidth = currentLevelData.value?.width || 3000
 
-  if (keys.value['escape'] || keys.value['p']) {
-    if (!isPaused.value) {
-      isPaused.value = true
-    }
-    keys.value['escape'] = false
-    keys.value['p'] = false
+  if (isKeyPressed('escape')) {
+    isPaused.value = !isPaused.value
   }
 
-  if (keys.value['1']) switchWeapon('pistol')
-  if (keys.value['2']) switchWeapon('machinegun')
-  if (keys.value['3']) switchWeapon('shotgun')
-  if (keys.value['4']) switchWeapon('rocket')
+  if (isKeyPressed('p')) {
+    isPaused.value = true
+    gameStore.setGameState('shop')
+  }
+
+  if (isKeyPressed('1')) switchWeapon('pistol')
+  if (isKeyPressed('2')) switchWeapon('machinegun')
+  if (isKeyPressed('3')) switchWeapon('shotgun')
+  if (isKeyPressed('4')) switchWeapon('rocket')
+
+  const currentKeys: Record<string, boolean> = {
+    'a': isKeyDown('a'),
+    'arrowleft': isKeyDown('arrowleft'),
+    'd': isKeyDown('d'),
+    'arrowright': isKeyDown('arrowright'),
+    'w': isKeyDown('w'),
+    'arrowup': isKeyDown('arrowup'),
+    ' ': isKeyDown(' '),
+    'j': isKeyDown('j'),
+    'control': isKeyDown('control')
+  }
 
   updatePlayer(
     player.value,
-    keys.value,
+    currentKeys,
     currentTime,
     currentWeapon.value,
     (bullet) => {
@@ -732,6 +745,7 @@ function stopGameLoop() {
 }
 
 onMounted(() => {
+  initKeyboardListeners()
   if (canvasRef.value) {
     ctx = canvasRef.value.getContext('2d')
     startGameLoop()

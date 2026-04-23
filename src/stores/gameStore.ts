@@ -172,7 +172,7 @@ export const useGameStore = defineStore('game', () => {
       isInvincible: false,
       invincibleTime: 0,
       fireRate: 500,
-      lastShot: 0
+      lastShot: Date.now()
     }
 
     enemies.value = []
